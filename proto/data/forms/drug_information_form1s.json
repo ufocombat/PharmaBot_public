@@ -1,0 +1,125 @@
+{
+    "metadata": {
+        "form_id": "drug_info_short",
+        "form_name": "Краткая анкета: Основная информация о препарате",
+        "form_type": "short",
+        "version": "1.0",
+        "description": "Краткая форма для быстрого извлечения базовой информации о лекарственном препарате",
+        "total_questions": 10,
+        "estimated_time_minutes": 3
+    },
+    "questions": [
+        {
+            "id": "trade_name",
+            "question": "Какое торговое наименование препарата указано в инструкции?",
+            "field_type": "text",
+            "required": true,
+            "rag_chunks": 1,
+            "validation_hint": "Обычно указано крупным шрифтом в начале",
+            "example": "Анальгин"
+        },
+        {
+            "id": "inn",
+            "question": "Какое международное непатентованное наименование (МНН) или действующее вещество?",
+            "field_type": "text",
+            "required": true,
+            "rag_chunks": 1,
+            "validation_hint": "Ищи в разделе 'Состав' или под торговым названием",
+            "example": "Метамизол натрия"
+        },
+        {
+            "id": "dosage_form",
+            "question": "Какая лекарственная форма препарата?",
+            "field_type": "select",
+            "required": true,
+            "rag_chunks": 1,
+            "options": [
+                "таблетки",
+                "капсулы",
+                "раствор для инъекций",
+                "мазь",
+                "крем",
+                "гель",
+                "суппозитории",
+                "другое"
+            ],
+            "validation_hint": "Указано рядом с названием или в разделе 'Лекарственная форма'"
+        },
+        {
+            "id": "dosage",
+            "question": "Какая дозировка действующего вещества?",
+            "field_type": "text_with_unit",
+            "required": true,
+            "rag_chunks": 1,
+            "validation_hint": "Число с единицей измерения (мг, мл, МЕ)",
+            "extract_format": {
+                "value": "number",
+                "unit": "string"
+            }
+        },
+        {
+            "id": "atx_code",
+            "question": "Найди код АТХ препарата",
+            "field_type": "text",
+            "required": false,
+            "rag_chunks": 1,
+            "validation_pattern": "^[A-Z][0-9]{2}[A-Z]{2}[0-9]{2}$",
+            "validation_hint": "Формат: буква + 2 цифры + 2 буквы + 2 цифры"
+        },
+        {
+            "id": "indications",
+            "question": "Перечисли основные показания к применению",
+            "field_type": "array",
+            "required": true,
+            "rag_chunks": 3,
+            "validation_hint": "Раздел 'Показания к применению' или 'Показания'",
+            "max_items": 10
+        },
+        {
+            "id": "prescription_status",
+            "question": "Какой статус отпуска препарата?",
+            "field_type": "select",
+            "required": true,
+            "rag_chunks": 1,
+            "options": [
+                "по рецепту",
+                "без рецепта",
+                "не указано"
+            ],
+            "validation_hint": "Обычно в конце инструкции"
+        },
+        {
+            "id": "contraindications",
+            "question": "Какие основные противопоказания?",
+            "field_type": "array",
+            "required": true,
+            "rag_chunks": 3,
+            "validation_hint": "Раздел 'Противопоказания'",
+            "max_items": 15
+        },
+        {
+            "id": "storage_temp",
+            "question": "При какой температуре хранить препарат?",
+            "field_type": "text",
+            "required": false,
+            "rag_chunks": 1,
+            "validation_hint": "Раздел 'Условия хранения'",
+            "example": "не выше 25°C"
+        },
+        {
+            "id": "shelf_life",
+            "question": "Какой срок годности препарата?",
+            "field_type": "text",
+            "required": false,
+            "rag_chunks": 1,
+            "validation_hint": "Раздел 'Срок годности'",
+            "example": "3 года"
+        }
+    ],
+    "config": {
+        "batch_size": 2,
+        "retry_on_error": true,
+        "temperature": 0.1,
+        "system_prompt_template": "Ты эксперт по анализу медицинских инструкций. Извлекай только точную информацию из текста. Если информация не найдена, отвечай 'Не указано'."
+    }
+}
